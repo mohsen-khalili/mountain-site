@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mountain: the Linux kernel, from the foot up</title>
+  <meta name="description" content="A map of the whole Linux kernel. Open any part, see what is inside, and keep going until you reach the code.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="bar">
+    <nav class="here" id="here" aria-label="Where you are"></nav>
+    <span class="source" id="source"></span>
+    <button class="find" id="find" type="button"><span>Find a topic, function or file</span><kbd>/</kbd></button>
+    <a class="climbed" id="climbed" href="#/" title="How much of the shared vocabulary you have covered"></a>
+    <button class="theme" id="theme" type="button" aria-label="Switch between light and dark"></button>
+  </header>
+  <main id="app"></main>
+  <footer class="notice" id="notice" hidden></footer>
+  <div class="peek" id="peek" hidden></div>
+  <dialog class="palette" id="palette" aria-label="Find">
+    <input id="query" type="search" placeholder="Find a topic, function or file" autocomplete="off" spellcheck="false" aria-controls="hits">
+    <div class="hits" id="hits"></div>
+  </dialog>
+  <script src="data/mountain.js"></script>
+  <script src="highlight.js"></script>
+  <script src="scene.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
