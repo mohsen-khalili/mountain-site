@@ -14,4 +14,4 @@ Every stone on the mountain is one topic of the Linux kernel (v6.18). Open a sto
 - The fonts are IBM Plex and Vazirmatn, under the [SIL Open Font License](fonts/OFL.txt).
 - No license has been chosen yet for the page and its texts, so all rights are reserved for now.
 
-The files here are built from another repository. Changes made directly to them would be overwritten.
+The files here are built and published automatically from another repository, one commit for each version. Changes made directly to them would be overwritten.
