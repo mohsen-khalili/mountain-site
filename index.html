@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mountain: great projects, from the foot up</title>
   <meta name="description" content="Maps of whole projects, such as the Linux kernel and Git. Open any part, see what is inside, and keep going until you reach the code.">
+  <script>
+    // Ask for the map now, so that it travels beside the page's own files. app.js picks the map by the same rule.
+    // This stands above the style sheet, because a script below one waits for it.
+    document.head.append(Object.assign(document.createElement("link"), { rel: "preload", as: "script",
+      href: `data/${/^\?[a-z0-9-]+$/.test(location.search) ? `${location.search.slice(1)}/` : ""}mountain.js` }));
+  </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
