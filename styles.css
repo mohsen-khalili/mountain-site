@@ -56,6 +56,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .quiet { background: none; border: 0; padding: 4px 0; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; }
 .quiet:hover { color: var(--ink); }
 .empty { padding: 15vh 24px; max-width: 620px; margin: auto; }
+.late { animation: late 0s 0.7s both; } /* only a slow connection ever shows it */
+@keyframes late { from { visibility: hidden; } }
 
 /* ── Top bar ── */
 .bar { flex: none; height: 48px; display: flex; align-items: center; gap: 16px; padding: 0 20px; border-bottom: 1px solid var(--rule); background: var(--panel); }
@@ -69,6 +71,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 kbd { font: 12px var(--mono); }
 .climbed { color: var(--soft); text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .climbed b { color: var(--rope); font-weight: 600; }
+[data-view="range"] :is(.source, .climbed) { visibility: hidden; } /* they belong to one mountain */
 .theme[hidden] { display: none !important; } .theme { width: 28px; height: 28px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
 .theme::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--ink); background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
 #app { flex: 1; min-height: 0; }
@@ -128,7 +131,7 @@ kbd { font: 12px var(--mono); }
 .climb-link { display: inline-block; padding: 10px 0; font-weight: 600; text-underline-offset: 4px; }
 .routes .other { display: block; padding: 7px 0; }
 .routes details { margin-top: 14px; }
-.routes details[open] { background: var(--panel); border: 1px solid var(--rule); padding: 10px 14px; max-height: max(180px, calc(100dvh - 420px)); overflow-y: auto; }
+.routes details[open] { background: var(--panel); border: 1px solid var(--rule); padding: 10px 14px; max-height: max(180px, calc(100dvh - 450px)); overflow-y: auto; }
 .routes details li { border: 0; margin-top: 8px; line-height: 1.35; font-size: 15px; }
 /* A way that is only planned */
 .intro h1.question { font-size: 26px; line-height: 1.14; }
@@ -298,7 +301,7 @@ textarea { display: block; width: 100%; min-height: 92px; resize: vertical; padd
 /* ── Smaller screens: the words first, then the rock, which scrolls sideways ── */
 @media (max-width: 1280px) { .corner { font-size: 15px; } .intro h1, .about-climb h1 { font-size: 25px; } .source { display: none; } .about-climb { width: 300px; } .reader.with-desk { grid-template-columns: 220px minmax(0, 1fr) 300px; } }
 @media (max-width: 860px) {
-  .bar { gap: 12px; padding: 0 14px; } .wide, kbd, .find span { display: none; } .find { width: 40px; margin: 0 0 0 auto; } .find::before { content: "⌕"; font-size: 20px; line-height: 1; } .here a, .here i { display: none; }
+  .bar { gap: 12px; padding: 0 14px; } .wide, kbd, .find span { display: none; } .find { width: 40px; margin: 0 0 0 auto; } .find::before { content: "⌕"; font-size: 20px; line-height: 1; } .here a, .here i { display: none; } .here > a:first-child:nth-last-child(3), .here > a:first-child:nth-last-child(3) + i { display: inline; } /* on a mountain the way back to the others stays */
   .map, .climb { overflow-y: auto; display: flex; flex-direction: column; }
   .corner, .intro, .routes, .about-climb { position: static; width: auto; max-width: none; padding: 20px 16px 0; }
   .map .scene, .climb .scene { position: static; flex: none; order: 2; overflow-x: auto; } .routes { order: 3; padding-bottom: 32px; }

@@ -1,13 +1,26 @@
-(function () {
+(async function () {
   "use strict";
 
-  // One page for every project: build_data.rb fills it for Linux, docs/method/page.py for the others.
+  const load = (src) => new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = ok;
+    s.onerror = () => { s.remove(); fail(new Error(`Could not load ${src}`)); };
+    document.head.append(s);
+  });
+
+  // One page for every project: build_data.rb fills it for Linux, docs/method/atlas.py for the others.
+  // The address says which one: with ?git the data comes from data/git/, without a name from data/.
+  const named = /^\?([a-z0-9-]+)$/.exec(location.search);
+  let from = named ? `data/${named[1]}/` : "data/";
+  if (named) await load(`${from}mountain.js`).catch(() => { from = "data/"; });
+  if (!window.MOUNTAIN) await load(`${from}mountain.js`).catch(() => {});
   const DATA = window.MOUNTAIN;
   const $ = (id) => document.getElementById(id);
   const app = $("app");
   if (!DATA) {
-    app.innerHTML = `<div class="empty"><h1>The map has not been built yet</h1>
-      <p>Run <code>sh preview/run.sh</code> from the repository root. It fetches the kernel files, builds the map and opens it.</p></div>`;
+    app.innerHTML = `<div class="empty"><h1>The map did not arrive</h1>
+      <p>Reload the page to try again. On your own computer, run <code>sh preview/run.sh</code> from the repository root first: it builds the maps and opens them.</p></div>`;
     return;
   }
 
@@ -118,13 +131,6 @@
   let tree = null, treeComing = null; // folder path → { path, files: [{ path, name, topic }], subs, total }
   const parentOf = (path) => path.slice(0, Math.max(0, path.lastIndexOf("/")));
   const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1);
-  const load = (src) => new Promise((ok, fail) => {
-    const s = document.createElement("script");
-    s.src = src;
-    s.onload = ok;
-    s.onerror = () => { s.remove(); fail(new Error(`Could not load ${src}`)); };
-    document.head.append(s);
-  });
   window.MOUNTAIN_TREE = (list) => {
     tree = new Map();
     const dir = (path) => {
@@ -141,7 +147,7 @@
     });
     tree.forEach((d) => { d.subs.sort(); d.byName = new Map(d.files.map((f) => [f.name, f])); });
   };
-  const loadTree = () => (treeComing = treeComing || load("data/tree.js").catch((e) => { treeComing = null; throw e; }));
+  const loadTree = () => (treeComing = treeComing || load(`${from}tree.js`).catch((e) => { treeComing = null; throw e; }));
   const inTree = (path) => tree && tree.has(parentOf(path)) && tree.get(parentOf(path)).byName.get(nameOf(path));
   function fileIndex(path) {
     if (!fileAt.has(path) && inTree(path)) fileAt.set(path, DATA.files.push({ p: path }) - 1);
@@ -176,7 +182,7 @@
       const k = `online ${f}`;
       return (waiting[k] = waiting[k] || online(DATA.files[f].p).then((text) => (texts[f] = text)).catch((e) => { delete waiting[k]; throw e; }));
     }
-    waiting[c] = waiting[c] || load(`data/src/${c}.js`).then(() => unpack(c)).catch((e) => {
+    waiting[c] = waiting[c] || load(`${from}src/${c}.js`).then(() => unpack(c)).catch((e) => {
       delete waiting[c];
       throw new Error(`${e.message}. Run ${PROJECT.rebuild} again`);
     });
@@ -466,7 +472,7 @@
 
   /* ── The line at the top: where am I? ── */
   function here(rest) {
-    const list = [...(PROJECT.range ? [["Mountains", "#/range"]] : []), [PROJECT.name, "#/"], ...rest];
+    const list = [...(PROJECT.range || PROJECT.home ? [["Mountains", PROJECT.home || "#/range"]] : []), [PROJECT.name, "#/"], ...rest]; // home: the page where the range is
     $("here").innerHTML = list.map(([name, href], i) => (href && i < list.length - 1 ? `<a href="${href}">${esc(name)}</a>` : `<span aria-current="page">${esc(name)}</span>`)).join('<i aria-hidden="true">/</i>');
   }
 
@@ -578,7 +584,7 @@
           <g class="man"><path d="M-7 0L-1 -17L6 0M-1 -17L1 -34M1 -30L11 -20M13 -36V0"/><rect x="-10" y="-36" width="9" height="16" rx="3"/><circle cx="3" cy="-42" r="6"/></g>
         </svg>
         <section class="hello"><h1>Every great project is a mountain</h1><p>Walk from one to the next, and climb the parts you want to understand. Where two projects share an idea there is a pass, so what you learned on one mountain helps you on the next.</p><p class="go"><a class="button" href="#/">Climb ${esc(PROJECT.name)}</a>${PROJECT.machine ? '<a class="plain-button" href="#/on">Or switch it on</a>' : ""}</p>${PROJECT.machine ? `<p class="small">Two ways in: climb the map, or type <code>${esc(PROJECT.machine.first)}</code> on a computer and watch what the kernel does.</p>` : ""}</section>
-        ${list.map((x, i) => `<div class="peak-name" style="left:${hills[i].apex[0].toFixed(0)}px;top:${(hills[i].apex[1] - 66).toFixed(0)}px"><h2>${x.here ? `<a href="#/">${esc(x.name)}</a>` : esc(x.name)}</h2><span>${esc(x.note)}</span></div>`).join("")}
+        ${list.map((x, i) => `<div class="peak-name" style="left:${hills[i].apex[0].toFixed(0)}px;top:${(hills[i].apex[1] - 66).toFixed(0)}px"><h2>${x.link ? `<a href="${esc(x.link)}">${esc(x.name)}</a>` : esc(x.name)}</h2><span>${esc(x.note)}</span></div>`).join("")}
         ${(PROJECT.passes || []).map((p) => { const x = room * (spot[p.after] + size[p.after] / 2 + spot[p.after + 1] - size[p.after + 1] / 2) / 2; return `<div class="pass" style="left:${x.toFixed(0)}px;top:${floor - 6}px"><b>Pass: ${esc(p.name)}</b><span>${esc(p.about)}</span></div>`; }).join("")}</div>`;
       walk();
     };
@@ -601,7 +607,7 @@
     l.onerror = () => { l.remove(); fail(new Error(`Could not load ${href}`)); };
     document.head.append(l);
   });
-  const loadMachine = () => (machineComing = machineComing || Promise.all([sheet("terminal.css"), load("data/terminal.js"), load("terminal.js")]).then(() => {
+  const loadMachine = () => (machineComing = machineComing || Promise.all([sheet("terminal.css"), load(`${from}terminal.js`), load("terminal.js")]).then(() => {
     machine = window.MOUNTAIN_COMPUTER({
       name: `${PROJECT.name} ${PROJECT.version.replace(/^v/, "")}`, saved: SAVED, files: DATA.files, topics, pieces, territories, columns,
       esc, count, url, brief, codeName, facets, small, store, source, codeHtml, night, moved: machineHere,
