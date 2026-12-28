@@ -479,7 +479,8 @@ window.MOUNTAIN_COMPUTER = function (kit) {
       showReach();
     }
     look();
-    if (s.view === "term") bottom();
+    // On a page that was just loaded, the log gets its height only with the letters.
+    if (s.view === "term") { bottom(); document.fonts.ready.then(() => requestAnimationFrame(bottom)); }
   }
   /* The reader goes to another page: the machine stays on, and waits. */
   function leave() {

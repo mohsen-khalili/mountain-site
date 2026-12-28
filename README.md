@@ -10,7 +10,7 @@ Or switch on a computer: type `ls` and watch what the kernel does for it, step b
 
 ## Good to know
 
-- Your progress and notes stay in your browser. There is no account and no server.
+- Your progress and notes stay in your browser. You only sign in, with GitHub or Google, to have your vote counted for a command that isn't there yet. [What we keep then](https://mountain-votes.pages.dev/privacy).
 - The kernel's code is not stored here. Your browser loads it from GitHub, or from jsDelivr if GitHub does not answer. It is under [GPL-2.0](https://github.com/torvalds/linux/blob/v6.18/COPYING).
 - This is an independent project. It is not part of the Linux kernel project.
 - The fonts are IBM Plex and Vazirmatn, under the [SIL Open Font License](fonts/OFL.txt).
