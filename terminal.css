@@ -1,0 +1,102 @@
+/* The computer beside the mountain (terminal.js). It uses the colours of styles.css.
+   The terminal itself is dark by day too, as a screen is. */
+.computer { --lanes: 266px; --gap: 20px; --edge: 36px; --glass: #14201f; --glass-ink: #dfe9e7; --glass-soft: #9aaaa6; --glass-line: #2c3a38; --glow: #ff9a74; --core: #2d494c; --lit: 1.4s;
+  height: 100%; display: flex; min-height: 0; background: var(--bg); font-size: 17px; transition: background-color var(--lit); }
+:root[data-theme="dark"] .computer { --core: #a9c3c4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .computer { --core: #a9c3c4; } }
+.computer > section, .computer > aside { min-width: 0; min-height: 0; }
+.computer[data-state="off"] > :not(.off), .computer[data-state="on"] > .off { display: none; }
+.computer:not([data-view="term"]) > .screen, .computer:not([data-view="deep"]) > .inside, .computer:not([data-view="peak"]) > .reach { display: none; }
+.computer button { font: inherit; color: inherit; text-align: start; }
+.computer .act { min-height: 44px; padding: 0; border: 0; background: none; color: var(--rope); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; display: inline-flex; align-items: center; }
+.computer .quiet { min-height: 44px; display: inline-flex; align-items: center; }
+body[data-view="machine"] .find, body[data-view="machine"] .climbed, body[data-view="machine"] .source { display: none; }
+body[data-view="machine"] .bar, body[data-view="machine"] .notice { transition: background-color 1.4s, border-color 1.4s; }
+.reached { order: 1; margin-left: auto; color: inherit; text-decoration: none; white-space: nowrap; } .reached b { color: var(--rope); font-weight: 600; } .reached:hover { text-decoration: underline; text-underline-offset: 4px; }
+.power { order: 2; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: var(--soft); white-space: nowrap; } .power:hover { color: var(--ink); }
+.power::before { content: ""; width: 13px; height: 21px; border: 1.5px solid currentColor; border-radius: 3px; background: linear-gradient(var(--rope), var(--rope)) center 2px / 7px 7px no-repeat; }
+.reached[hidden], .power[hidden] { display: none; } body[data-view="machine"] .theme { order: 3; }
+
+/* ── Off ── */
+.off { position: relative; flex: 1; overflow: hidden; background: #101716; color: #e4ebe9; }
+.far { position: absolute; right: 0; bottom: 0; width: 64%; height: 94%; --pale: #3a4b4d; --stone: #22363a; --snow: #62787a; --crack: #0c1413; } .far svg { width: 100%; height: 100%; display: block; }
+.far .e, .reach .e { fill: none; stroke: var(--crack); stroke-width: 1; }
+.words { position: relative; max-width: 620px; padding: 10vh 24px 24px 72px; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+.words h1 { font-size: 58px; line-height: 1.04; font-weight: 600; letter-spacing: -.01em; max-width: 540px; text-wrap: balance; } .words p { font-size: 19px; color: #c3cfcc; max-width: 440px; }
+.big-switch { margin-top: 14px; display: flex; align-items: center; gap: 22px; padding: 0; border: 0; background: none; } .computer .big-switch { white-space: nowrap; font-size: 21px; font-weight: 600; }
+.big-switch i { position: relative; flex: none; width: 96px; height: 148px; border: 1.5px solid #3a4b48; border-radius: 9px; background: linear-gradient(#1a2625 0 50%, #4a6265 50% 55%, #33474a 55%) center / 72px 120px no-repeat #0a100f; }
+.big-switch i::before { content: ""; position: absolute; left: 45px; top: 33px; width: 5px; height: 22px; background: #ff7a4d; } .big-switch i::after { content: ""; position: absolute; left: 36px; top: 94px; width: 16px; height: 16px; border: 4px solid #c3cfcc; border-radius: 50%; }
+.big-switch:hover i { border-color: #ff7a4d; }
+
+/* ── The terminal ── */
+.screen { flex: 1 1 0; display: flex; flex-direction: column; background: var(--glass); color: var(--glass-ink); }
+.log { flex: 1; min-height: 0; overflow-y: auto; padding: 26px var(--edge) 18px; font: 400 15px/23px var(--mono); }
+.log pre { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 8; } .log pre:empty { display: none; }
+.log .boot pre { font-size: 13px; line-height: 19px; color: #a7b7b3; }
+.computer .line { display: block; width: 100%; padding: 0; border: 0; background: none; color: #8fa19d; white-space: pre-wrap; overflow-wrap: anywhere; } .line b { font-weight: 500; color: var(--glass-ink); } .line:hover b { color: var(--glow); } .line:disabled { cursor: default; } .line:disabled:hover b { color: var(--glass-ink); }
+.log p { margin: 3px 0 8px; font: 400 17px/1.4 var(--sans); color: #c3cfcc; } .log .aside:empty { display: none; }
+.prompt { display: none; align-items: baseline; color: #8fa19d; } .ready .prompt { display: flex; } .waiting .prompt { display: none; } .busy .prompt { opacity: 0; }
+.prompt label { flex: none; white-space: pre; } .prompt input { flex: 1; min-width: 0; height: 30px; padding: 0; border: 0; outline: 0; background: none; color: var(--glow); caret-color: #ff7a4d; font: inherit; font-weight: 500; } .prompt input::placeholder { color: #7f918d; font-weight: 400; }
+.computer .stop { display: none; margin-top: 12px; min-height: 44px; font: 600 17px var(--sans); background: #ff7a4d; color: #1c0d07; } .waiting .stop { display: inline-block; }
+.shelf { flex: none; display: none; grid-template-columns: 112px minmax(0, 1fr); padding: 10px var(--edge) 12px; border-top: 1px solid var(--glass-line); font-size: 16px; } .ready .shelf { display: grid; }
+.shelf > span { line-height: 44px; color: var(--glass-soft); } .shelf > div { display: flex; flex-wrap: wrap; gap: 0 4px; }
+.shelf button { flex: none; min-height: 44px; padding: 0 10px; border: 0; background: none; font: 400 14.5px var(--mono); white-space: nowrap; } .computer .shelf button { font: 400 14.5px var(--mono); } .shelf button:hover { color: var(--glow); }
+.lack button { color: var(--glass-soft) !important; text-decoration: underline dashed #51615d; text-underline-offset: 6px; } .lack button:hover { color: var(--glow) !important; }
+.screen :focus-visible { outline-color: #ff7a4d; } .prompt input:focus-visible { outline: 0; }
+
+/* ── The strip ── */
+.strip { flex: none; width: min(680px, 48%); overflow-y: auto; background: var(--panel); border-left: 1px solid var(--rule); padding: 0 30px 28px 22px; transition: background-color var(--lit), border-color var(--lit); }
+.computer[data-view="deep"], .computer[data-view="peak"] { --lanes: 160px; --gap: 16px; } .computer:not([data-view="term"]) .strip { width: min(480px, 40%); }
+.strip-top { position: sticky; top: 0; z-index: 3; display: flex; gap: var(--gap); align-items: flex-end; padding-top: 14px; background: var(--panel); transition: background-color var(--lit); }
+.strip-top > div { flex: 1; min-width: 0; padding-bottom: 4px; } .strip h2 { font-size: 24px; line-height: 1.15; font-weight: 600; } .strip h2.mono { font: 500 19px/1.35 var(--mono); overflow-wrap: anywhere; } .strip-top p { margin-top: 4px; color: var(--soft); font-size: 16px; line-height: 1.35; text-wrap: pretty; }
+.strip .tools { margin: 0; border: 0; display: flex; gap: 0 18px; } .strip .tools button { margin: 0; border: 0; padding: 0; } .strip .tools .act { color: var(--rope); }
+.mini { flex: none; width: var(--lanes); height: calc(var(--lanes) * .48); display: block; } .mini path { stroke: var(--panel); stroke-width: .6; fill: color-mix(in srgb, var(--stone) 45%, var(--pale)); } .mini .s { stroke: none; fill: color-mix(in srgb, var(--stone) var(--v), var(--pale)); } .mini .s.snow { fill: color-mix(in srgb, var(--stone) var(--v), var(--snow)); }
+.mini .boot { fill: color-mix(in srgb, var(--solid) 45%, var(--pale)); } .mini .mine { fill: var(--solid); } .mini .now { fill: var(--rope); }
+.steps { list-style: none; margin: 0; padding: 0; }
+.step { display: flex; gap: var(--gap); min-height: 88px; color: inherit; text-decoration: none; }
+.step .core { position: relative; flex: none; width: var(--lanes); align-self: stretch; } .core svg { position: absolute; left: 0; width: 100%; } .core > svg:first-child { top: 0; height: 100%; }
+.c1, .c2, .c3, .c4 { fill: var(--core); } .c1 { opacity: .13; } .c2 { opacity: .3; } .c3 { opacity: .52; } .c4 { opacity: .8; }
+.rope path { fill: none; stroke: var(--rope); stroke-width: 3; vector-effect: non-scaling-stroke; } .rope .halo { stroke: var(--panel); stroke-width: 7; } .rope.in { top: 0; height: 24px; } .rope.out { top: 24px; height: calc(100% - 24px); }
+.step i { position: absolute; top: 24px; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--rope); box-shadow: 0 0 0 2.5px var(--panel); }
+.step[aria-current] i { background: var(--panel); box-shadow: 0 0 0 3px var(--rope); }
+.told { flex: 1; min-width: 0; padding: 11px 0 14px; } .say { display: block; line-height: 1.32; text-wrap: pretty; } .step[aria-current] .say { font-weight: 600; }
+.fn { display: block; margin-top: 5px; font: 400 12.5px/1.5 var(--mono); color: var(--soft); } .fn u { text-underline-offset: 3px; overflow-wrap: anywhere; } .fn span { margin-left: 10px; white-space: nowrap; }
+.step:hover .fn u { color: var(--rope); } .computer[data-view="deep"] .step[aria-current] { background: var(--rope-wash); } .computer[data-view="deep"] .say { font-size: 16px; }
+.quiet-now { padding: 26px 0 0 8px; max-width: 460px; } .strip .quiet-now h2 { font-size: 27px; } .quiet-now p { margin-top: 12px; font-size: 18px; color: var(--soft); }
+.ballot { padding: 14px 0 0 8px; max-width: 560px; } .strip .ballot h2 { font-size: 30px; line-height: 1.12; text-wrap: balance; } .ballot p { margin-top: 8px; font-size: 18px; text-wrap: pretty; } .ballot h3 { margin: 18px 0 8px; font-size: 19px; font-weight: 600; } .ballot .small { margin-top: 16px; font-size: 16px; color: var(--soft); } .ballot .small + .small { margin-top: 0; } .ballot .small a { color: inherit; text-underline-offset: 3px; } .ballot h2 span { display: inline-block; }
+/* Signing in. Google asks for these colours, by day and by night: https://developers.google.com/identity/branding-guidelines */
+.ballot .go { margin: 14px 0 4px; } .ballot .go button { min-height: 44px; padding: 0 16px; border: 1px solid #747775; border-radius: 3px; background: #ffffff; color: #1f1f1f; font: inherit; font-weight: 600; } .ballot .go button:hover { background: #f2f2f2; }
+.ballot li button { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; min-height: 48px; padding: 0 14px; border: 0; border-top: 1px solid var(--rule); background: none; } .ballot li i { position: absolute; left: 0; top: 5px; bottom: 5px; background: var(--bg); } .ballot .mine i { background: var(--rope-wash); } .ballot li code, .ballot li span { position: relative; font-size: 15.5px; } .ballot .mine code { color: var(--rope); font-weight: 500; }
+
+/* ── Inside one step ── */
+.inside { flex: 1 1 0; display: flex; flex-direction: column; background: var(--panel); }
+.inside header, .reach header { flex: none; padding: 8px var(--edge) 16px; } .inside header { border-bottom: 1px solid var(--rule); } .inside h1 { font-size: 25px; line-height: 1.2; font-weight: 600; max-width: 720px; text-wrap: pretty; } .inside header p, .reach header p { margin-top: 6px; color: var(--soft); }
+.both { flex: 1; min-height: 0; display: flex; }
+.calls { flex: none; width: 290px; overflow-y: auto; border-right: 1px solid var(--rule); }
+.calls a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 10px; padding: 10px 14px 10px calc(16px + var(--d) * 12px); border-bottom: 1px solid var(--rule); text-decoration: none; }
+.calls code { font-size: 13.5px; font-weight: 500; min-width: 0; overflow-wrap: anywhere; } .calls small { font: 400 13px/1.6 var(--mono); color: var(--soft); white-space: nowrap; } .calls span { flex: 1 0 100%; font-size: 15.5px; line-height: 1.35; color: var(--soft); }
+.calls a:hover { background: var(--bg); } .calls a[aria-current] { background: var(--solid); color: var(--on-solid); } .calls a[aria-current] :is(span, small) { color: inherit; opacity: .85; }
+.both article { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 16px 20px 0; } .both h2 { font: 500 19px/1.3 var(--mono); overflow-wrap: anywhere; } .both .plain { font-size: 18px; margin-top: 5px; } .both .path { margin-top: 5px; font-size: 13px; color: var(--soft); overflow-wrap: anywhere; }
+.both .go { margin: 0; gap: 0 20px; } .both .go a { padding: 10px 0; color: var(--rope); font-weight: 600; text-underline-offset: 4px; }
+.both .code { flex: 1; min-height: 0; margin: 0 -20px; background: var(--desk); border-top: 1px solid var(--rule); } .both .gutter { padding-left: 14px; background-color: var(--desk); }
+.bar-prompt { flex: none; padding: 0 var(--edge); background: var(--glass); color: #8fa19d; font: 400 15px/48px var(--mono); white-space: pre; overflow: hidden; text-decoration: none; } .bar-prompt b { font-weight: 500; color: var(--glow); }
+
+/* ── How far the commands came ── */
+.reach { flex: 1 1 0; display: flex; flex-direction: column; overflow-y: auto; } .reach h1 { font-size: 34px; line-height: 1.1; font-weight: 600; max-width: 620px; text-wrap: balance; } .reach header p { font-size: 18px; max-width: 620px; }
+.reach svg { flex: 1 1 320px; height: 320px; min-height: 260px; width: 100%; display: block; } .reach svg a { outline: 0; } .reach svg a:hover .e, .reach svg a:focus-visible .e { stroke: var(--rope); stroke-width: 2.4; }
+.reach .boot .s { fill: color-mix(in srgb, var(--solid) 55%, var(--pale)); stroke: none; } .reach .mine .s { fill: var(--solid); stroke: none; } .reach .sel .s { fill: var(--rope); stroke: none; }
+.reach footer { flex: none; display: flex; flex-wrap: wrap; gap: 10px 32px; padding: 16px var(--edge) 16px; background: var(--panel); border-top: 1px solid var(--rule); } .reach footer > div { flex: 1 1 280px; } .reach footer > div > p:first-child { color: var(--soft); } .reach h2 { font-size: 24px; line-height: 1.2; font-weight: 600; } .reach .lead { font-size: 18px; line-height: 1.4; text-wrap: pretty; }
+.reach .lines { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 0 !important; } .reach .lines button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--rope); text-decoration: underline; text-underline-offset: 5px; } .computer .lines button { font: 500 15px var(--mono); }
+
+/* ── Smaller screens: the terminal above, what it does below ── */
+@media (max-width: 1280px) { .words h1 { font-size: 48px; } .computer { --edge: 24px; } .computer[data-view="term"] { --lanes: 206px; } .strip { padding: 0 20px 24px 16px; } }
+@media (max-width: 860px) {
+  .computer { --edge: 16px; display: block; overflow-y: auto; } .computer[data-state="off"] { display: flex; }
+  .computer, .computer[data-view] { --lanes: 120px; --gap: 14px; }
+  .words { padding: 32px 16px; } .words h1 { font-size: 40px; } .far { width: 100%; height: 30%; } .big-switch i { transform: scale(.8); transform-origin: left; margin-right: -20px; }
+  .screen { height: 400px; } .prompt input { font-size: 16px; } .shelf { grid-template-columns: 82px minmax(0, 1fr); align-items: center; padding-block: 4px; } .shelf > span { line-height: 1.15; } .shelf > div { flex-wrap: nowrap; overflow-x: auto; }
+  .strip, .computer:not([data-view="term"]) .strip { width: 100%; border: 0; border-top: 1px solid var(--rule); overflow: visible; padding: 0 16px 28px 10px; } .strip-top { position: static; align-items: flex-start; } .strip h2 { font-size: 21px; } .say { font-size: 15.5px; }
+  .inside, .both, .both article { display: block; } .calls { width: auto; max-height: 280px; border: 0; border-bottom: 1px solid var(--rule); } .both article { padding: 16px 16px 0; } .both .code { max-height: 460px; margin: 0 -16px; }
+  .reach { display: block; overflow: visible; } .reach h1 { font-size: 27px; } .reach svg { height: 280px; min-height: 0; }
+  .power { font-size: 0; gap: 0; min-width: 32px; justify-content: center; } body[data-view="machine"] .bar .here { overflow: hidden; }
+}

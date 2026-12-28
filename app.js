@@ -183,6 +183,15 @@
     return waiting[c].then(() => texts[f]);
   }
 
+  /* ── Light and dark. It is always dark around a computer that is off or still starting. ── */
+  let theme = store.get("mountain:theme", null), dark = false;
+  function showTheme() {
+    const t = dark ? "dark" : theme;
+    if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  }
+  function night(on) { dark = on; $("theme").hidden = on; showTheme(); }
+  showTheme();
+
   /* ══ The mountain ══ */
   let mountain = null; // the DOM of the map, kept while the reader moves around in it
   let rockFace = null; // its shapes, from scene.js
@@ -213,6 +222,7 @@
         : "<p>No code has been picked for this topic yet.</p>")}
       </div>
       ${waysThrough(t)}
+      ${t.runs ? `<section class="through"><h3>Commands that run through this topic</h3><p>Run one on a real Linux that we recorded.</p><p class="commands">${t.runs.map(([id, line]) => `<a href="#/on/${id}"><code>${esc(line)}</code></a>`).join("")}</p></section>` : ""}
       ${t.files ? `<p class="all"><a href="${url.files(t.id)}">${count(t.files, "file")} in this topic</a></p>` : ""}
       ${t.pieces.length || t.unread ? `<button class="quiet" type="button" data-know="${t.id}">${known.has(t.id) ? "I need to look at this again" : "I know this topic already"}</button>` : ""}`;
   }
@@ -417,6 +427,7 @@
     box.innerHTML = `<h1>${esc(PROJECT.title)}</h1>
       <p>Every stone is a topic. Stones at the foot need little before them; stones near the snow stand on many others. A stone turns dark once you know it.${shares ? ` The percentage under each part is how much of the vocabulary of ${esc(PROJECT.whole)} it teaches you.` : ""}${DATA.topics.some((x) => x.unread) ? " The code behind a pale, dashed stone has not been read for this map." : ""}</p>
       ${n ? `<p class="go"><a class="button" href="${url.topic(n.id)}">${started ? `Go on: ${esc(brief(n.name))}` : "Start at the foot"}</a>${ways.size ? `<a class="plain-button" href="${url.ways()}">${DATA.routes.length + ways.size} ways up</a>` : ""}</p>` : ""}
+      ${PROJECT.machine ? '<p class="all"><a href="#/on">Or switch on a computer and see where it goes</a></p>' : ""}
       ${PROJECT.files ? `<p class="all"><a href="${url.dir("")}">Browse all ${count(PROJECT.files, "file")}</a></p>` : ""}`;
   }
 
@@ -564,7 +575,7 @@
           <clipPath id="walked"><rect x="0" y="0" width="420" height="${H}"/></clipPath><path class="ahead" d="${path}"/><path class="behind" d="${path}" clip-path="url(#walked)"/>
           <g class="man"><path d="M-7 0L-1 -17L6 0M-1 -17L1 -34M1 -30L11 -20M13 -36V0"/><rect x="-10" y="-36" width="9" height="16" rx="3"/><circle cx="3" cy="-42" r="6"/></g>
         </svg>
-        <section class="hello"><h1>Every great project is a mountain</h1><p>Walk from one to the next, and climb the parts you want to understand. Where two projects share an idea there is a pass, so what you learned on one mountain helps you on the next.</p><a class="button" href="#/">Climb ${esc(PROJECT.name)}</a></section>
+        <section class="hello"><h1>Every great project is a mountain</h1><p>Walk from one to the next, and climb the parts you want to understand. Where two projects share an idea there is a pass, so what you learned on one mountain helps you on the next.</p><p class="go"><a class="button" href="#/">Climb ${esc(PROJECT.name)}</a>${PROJECT.machine ? '<a class="plain-button" href="#/on">Or switch it on</a>' : ""}</p>${PROJECT.machine ? `<p class="small">Two ways in: climb the map, or type <code>${esc(PROJECT.machine.first)}</code> on a computer and watch what the kernel does.</p>` : ""}</section>
         ${list.map((x, i) => `<div class="peak-name" style="left:${hills[i].apex[0].toFixed(0)}px;top:${(hills[i].apex[1] - 66).toFixed(0)}px"><h2>${x.here ? `<a href="#/">${esc(x.name)}</a>` : esc(x.name)}</h2><span>${esc(x.note)}</span></div>`).join("")}
         ${(PROJECT.passes || []).map((p) => { const x = W * (spot[p.after] + size[p.after] / 2 + spot[p.after + 1] - size[p.after + 1] / 2) / 2; return `<div class="pass" style="left:${x.toFixed(0)}px;top:${floor - 6}px"><b>Pass: ${esc(p.name)}</b><span>${esc(p.about)}</span></div>`; }).join("")}</div>`;
       walk();
@@ -579,6 +590,39 @@
     new ResizeObserver(() => { if (el.isConnected) draw(); }).observe(pan);
     draw();
     showClimbed();
+  }
+
+  /* ══ The computer: the other way in. It is in files of its own, loaded when somebody comes here. ══ */
+  let machine = null, machineComing = null;
+  const sheet = (href) => new Promise((ok, fail) => {
+    const l = Object.assign(document.createElement("link"), { rel: "stylesheet", href, onload: ok });
+    l.onerror = () => { l.remove(); fail(new Error(`Could not load ${href}`)); };
+    document.head.append(l);
+  });
+  const loadMachine = () => (machineComing = machineComing || Promise.all([sheet("terminal.css"), load("data/terminal.js"), load("terminal.js")]).then(() => {
+    machine = window.MOUNTAIN_COMPUTER({
+      name: `${PROJECT.name} ${PROJECT.version.replace(/^v/, "")}`, saved: SAVED, files: DATA.files, topics, pieces, territories, columns,
+      esc, count, url, brief, codeName, facets, small, store, source, codeHtml, night, moved: machineHere,
+    });
+  }).catch((e) => { machineComing = null; throw e; }));
+  function machineHere() {
+    const at = machine.title();
+    here(at ? [["The terminal", "#/on"], [at]] : [["The terminal"]]);
+    document.title = `${at || "Switch Linux on"} · Mountain`;
+  }
+  function showMachine(where) {
+    document.body.dataset.view = "machine";
+    hidePeek();
+    if (!machine) {
+      const asked = location.hash, still = () => location.hash === asked;
+      here([["The terminal"]]);
+      app.innerHTML = '<div class="empty"><p>Getting the computer</p></div>';
+      loadMachine().then(() => still() && navigate(), (e) => { if (still()) app.innerHTML = `<div class="empty"><h1>The computer did not come</h1><p>${esc(e.message)}. Reload the page to try again.</p></div>`; });
+      return;
+    }
+    if (!machine.el.isConnected) app.replaceChildren(machine.el);
+    machine.show(where);
+    machineHere();
   }
 
   /* ══ Files and folders ══ */
@@ -957,6 +1001,8 @@
     hidePeek();
     const hash = decodeURIComponent(location.hash.replace(/^#\/?/, "")).replace(/^m\//, "r/"); // m/ was the old address of a route
     const [kind, id, ...rest] = hash.split("/");
+    if (kind === "on" && PROJECT.machine) return showMachine([id, ...rest]);
+    if (machine && machine.el.isConnected) machine.leave();
     const chain = (names) => names.map((n) => pieces.get(n)).filter(Boolean);
     if (PROJECT.range && (kind === "range" || !location.hash)) return showRange();
     if (kind === "a" && territories.has(id)) return go(territories.get(id));
@@ -1002,6 +1048,8 @@
       if (document.body.dataset.view === "reader") {
         const x = shown[0];
         location.hash = shown.length > 1 ? address(shown.slice(0, -1)) : x.route ? url.route(x.route.id) : x.file ? (tree ? url.dir(parentOf(DATA.files[x.f].p)) : "#/") : url.topic(x.topic);
+      } else if (document.body.dataset.view === "machine") {
+        if (location.hash !== "#/on") location.hash = "#/on";
       } else if (document.body.dataset.view !== "range") location.hash = "#/";
     }
     if (document.body.dataset.view === "reader" && !shown[0].file && !(e.target.closest && e.target.closest(".code"))) {
@@ -1011,17 +1059,14 @@
     }
   });
 
-  /* ── Light and dark ── */
-  const root = document.documentElement;
-  const setTheme = (t) => { if (t) root.dataset.theme = t; };
-  setTheme(store.get("mountain:theme", null));
   $("theme").addEventListener("click", () => {
-    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    setTheme(dark ? "light" : "dark");
-    store.set("mountain:theme", root.dataset.theme);
+    const dark = theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    theme = dark ? "light" : "dark";
+    store.set("mountain:theme", theme);
+    showTheme();
   });
 
-  if (PROJECT.lang) root.lang = PROJECT.lang;
+  if (PROJECT.lang) document.documentElement.lang = PROJECT.lang;
   $("source").textContent = PROJECT.version;
   // What a reader must know on every page: who made this, and whose code it shows.
   $("notice").hidden = !(PROJECT.notice || []).length;

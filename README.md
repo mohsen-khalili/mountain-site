@@ -6,6 +6,8 @@ Every stone on the mountain is one topic of the Linux kernel (v6.18). Open a sto
 
 **This is an early draft made with AI assistance. No person has reviewed it yet,** so expect mistakes. If you find one, or have a question about the kernel that deserves a summit, please open an issue.
 
+Or switch on a computer: type `ls` and watch what the kernel does for it, step by step, down to the code. It plays a recording of a real Linux 6.18.
+
 ## Good to know
 
 - Your progress and notes stay in your browser. There is no account and no server.
