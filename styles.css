@@ -189,7 +189,7 @@ kbd { font: 12px var(--mono); }
 .range { position: relative; height: 100%; display: flex; flex-direction: column; }
 .pan { flex: 1; min-height: 0; overflow: auto hidden; scrollbar-width: none; } .pan::-webkit-scrollbar { display: none; }
 .walkway { position: relative; overflow: hidden; } .walkway > svg { position: absolute; left: 0; top: 0; }
-.range .peak { --pale: var(--range-pale); --stone: var(--range-stone); } .fog { opacity: .3; }
+.range .peak { --pale: var(--range-pale); --stone: var(--range-stone); }
 .ahead { fill: none; stroke: var(--panel); stroke-width: 5; stroke-dasharray: .1 15; stroke-linecap: round; } .behind { fill: none; stroke: var(--rope); stroke-width: 4; stroke-linecap: round; }
 .man path { fill: none; stroke: var(--ink); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; } .man rect { fill: var(--rope); } .man circle { fill: var(--ink); }
 .hello { position: absolute; left: 28px; top: 30px; width: 400px; } .hello h1 { font-size: 44px; line-height: 1.04; font-weight: 600; } .hello p { margin: 14px 0 18px; font-size: 18px; } .hello .plain-button { background: var(--panel); } .hello .small { font-size: 16px; color: var(--soft); }

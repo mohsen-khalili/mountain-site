@@ -552,22 +552,24 @@
     let floor = 0;
     const pathY = (x) => floor + 62 + 14 * Math.sin(x / 170) + 8 * Math.sin(x / 67 + 1);
     const draw = () => {
-      const H = Math.max(pan.clientHeight, 480), W = (wide = Math.max(pan.clientWidth * 2, 2500));
+      // There is room for four mountains. The walk ends a little after the last one that stands there.
+      const spot = [0.303, 0.6, 0.775, 0.92], size = [0.33, 0.215, 0.115, 0.135], last = list.length - 1;
+      const H = Math.max(pan.clientHeight, 480), room = Math.max(pan.clientWidth * 2, 2500);
+      const W = (wide = Math.round(room * Math.min(1, spot[last] + size[last] / 2 + 0.05)));
       floor = H - 168;
-      const spot = [0.303, 0.6, 0.775, 0.92], size = [0.33, 0.215, 0.115, 0.135];
       const unit = (floor - 150) / Math.max(...list.map((x) => Math.max(...x.heights)));
-      const hills = list.map((x, i) => window.SCENE.mountain({ heights: x.heights, left: W * (spot[i] - size[i] / 2) + 30, width: W * size[i] - 60, base: floor + 16, row: unit, seed: 7 + i * 5, skirt: 46 }));
-      steps = spot.map((s) => s * W);
+      const hills = list.map((x, i) => window.SCENE.mountain({ heights: x.heights, left: room * (spot[i] - size[i] / 2) + 30, width: room * size[i] - 60, base: floor + 16, row: unit, seed: 7 + i * 5, skirt: 46 }));
+      steps = list.map((x, i) => spot[i] * room);
       steps[0] = 420;
-      const ground = (dy, a) => { let d = `M0 ${H}L0 ${floor + dy}`; for (let x = 0; x <= W; x += 40) d += `L${x} ${(floor + dy + a * Math.sin(x / 210) + a * 0.6 * Math.sin(x / 83 + 2)).toFixed(1)}`; return `${d}L${W} ${H}Z`; };
+      const ground = (dy, a) => { let d = `M0 ${H}L0 ${floor + dy}`; for (let x = 0; x <= W + 40; x += 40) d += `L${x} ${(floor + dy + a * Math.sin(x / 210) + a * 0.6 * Math.sin(x / 83 + 2)).toFixed(1)}`; return `${d}L${W + 40} ${H}Z`; };
       let path = "";
-      for (let x = 0; x <= W; x += 20) path += `${x ? "L" : "M"}${x} ${pathY(x).toFixed(1)}`;
+      for (let x = 0; x <= W + 20; x += 20) path += `${x ? "L" : "M"}${x} ${pathY(x).toFixed(1)}`;
       const rocks = Array.from({ length: 34 }, (_, i) => { const x = ((i * 397) % 1000) / 1000 * W, y = floor + (i % 3 ? 104 + (i * 29) % 38 : 30 + (i * 13) % 14), s = 0.7 + ((i * 7) % 10) / 12; return `<path class="s" style="--v:${40 + (i * 37) % 50}%" d="M${x.toFixed(0)} ${y}l${(6 * s).toFixed(1)} ${(-10 * s).toFixed(1)}l${(12 * s).toFixed(1)} -1l${(8 * s).toFixed(1)} ${(11 * s).toFixed(1)}z"/>`; });
       pan.innerHTML = `<div class="walkway" style="width:${W}px;height:${H}px">
         <svg data-slow=".45" width="${W}" height="${H}" aria-hidden="true"><path class="hill far-hill" d="${window.SCENE.ridge({ width: W, base: H, high: H * 0.68, seed: 3, step: 460 })}"/></svg>
         <svg data-slow=".22" width="${W}" height="${H}" aria-hidden="true"><path class="hill" d="${window.SCENE.ridge({ width: W, base: H, high: H * 0.5, seed: 8, step: 330 })}"/></svg>
         <svg width="${W}" height="${H}" aria-hidden="true">
-          ${hills.map((m, i) => `<g class="peak${list[i].fog ? " fog" : ""}">${facets(m.slopes)}${facets(m.stones.flat().flatMap((s) => s.facets))}<path class="seams" d="${m.seams}"/>${(list[i].flags || []).map((c, k, all) => {
+          ${hills.map((m, i) => `<g class="peak">${facets(m.slopes)}${facets(m.stones.flat().flatMap((s) => s.facets))}<path class="seams" d="${m.seams}"/>${(list[i].flags || []).map((c, k, all) => {
             const [x, y] = m.surface(c, (all.slice(0, k).filter((z) => z === c).length + 1) / (all.filter((z) => z === c).length + 1));
             return `<path class="pole" d="M${x.toFixed(1)} ${(y + 4).toFixed(1)}V${(y - 22).toFixed(1)}"/><path class="cloth up" d="M${x.toFixed(1)} ${(y - 22).toFixed(1)}l17 5l-17 6z"/>`;
           }).join("")}</g>`).join("")}
@@ -577,7 +579,7 @@
         </svg>
         <section class="hello"><h1>Every great project is a mountain</h1><p>Walk from one to the next, and climb the parts you want to understand. Where two projects share an idea there is a pass, so what you learned on one mountain helps you on the next.</p><p class="go"><a class="button" href="#/">Climb ${esc(PROJECT.name)}</a>${PROJECT.machine ? '<a class="plain-button" href="#/on">Or switch it on</a>' : ""}</p>${PROJECT.machine ? `<p class="small">Two ways in: climb the map, or type <code>${esc(PROJECT.machine.first)}</code> on a computer and watch what the kernel does.</p>` : ""}</section>
         ${list.map((x, i) => `<div class="peak-name" style="left:${hills[i].apex[0].toFixed(0)}px;top:${(hills[i].apex[1] - 66).toFixed(0)}px"><h2>${x.here ? `<a href="#/">${esc(x.name)}</a>` : esc(x.name)}</h2><span>${esc(x.note)}</span></div>`).join("")}
-        ${(PROJECT.passes || []).map((p) => { const x = W * (spot[p.after] + size[p.after] / 2 + spot[p.after + 1] - size[p.after + 1] / 2) / 2; return `<div class="pass" style="left:${x.toFixed(0)}px;top:${floor - 6}px"><b>Pass: ${esc(p.name)}</b><span>${esc(p.about)}</span></div>`; }).join("")}</div>`;
+        ${(PROJECT.passes || []).map((p) => { const x = room * (spot[p.after] + size[p.after] / 2 + spot[p.after + 1] - size[p.after + 1] / 2) / 2; return `<div class="pass" style="left:${x.toFixed(0)}px;top:${floor - 6}px"><b>Pass: ${esc(p.name)}</b><span>${esc(p.about)}</span></div>`; }).join("")}</div>`;
       walk();
     };
     pan.addEventListener("scroll", walk, { passive: true });
