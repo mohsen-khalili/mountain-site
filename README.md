@@ -6,7 +6,7 @@ Two mountains can be climbed so far: the Linux kernel (v6.18) and [Git](https://
 
 **This is an early draft made with AI assistance. No person has reviewed it yet,** so expect mistakes. If you find one, or have a question about Linux or Git that deserves a summit, please open an issue.
 
-Or switch on a computer: type `ls` and watch what the kernel does for it, step by step, down to the code. It plays a recording of a real Linux 6.18.
+Or switch one of them on. In [Linux](https://mohsen-khalili.github.io/mountain-site/#/on) you type `ls` and watch what the kernel does for it, step by step, down to the code. In [Git](https://mohsen-khalili.github.io/mountain-site/?git#/on) you type `git commit` and see what it writes in the folder `.git`. Nothing runs in your browser: both are recordings of the real thing.
 
 ## Good to know
 

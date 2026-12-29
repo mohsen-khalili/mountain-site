@@ -228,7 +228,7 @@
         : "<p>No code has been picked for this topic yet.</p>")}
       </div>
       ${waysThrough(t)}
-      ${t.runs ? `<section class="through"><h3>Commands that run through this topic</h3><p>Run one on a real Linux that we recorded.</p><p class="commands">${t.runs.map(([id, line]) => `<a href="#/on/${id}"><code>${esc(line)}</code></a>`).join("")}</p></section>` : ""}
+      ${t.runs ? `<section class="through"><h3>Commands that run through this topic</h3><p>${esc(PROJECT.machine.runs)}</p><p class="commands">${t.runs.map(([id, line]) => `<a href="#/on/${id}"><code>${esc(line)}</code></a>`).join("")}</p></section>` : ""}
       ${t.files ? `<p class="all"><a href="${url.files(t.id)}">${count(t.files, "file")} in this topic</a></p>` : ""}
       ${t.pieces.length || t.unread ? `<button class="quiet" type="button" data-know="${t.id}">${known.has(t.id) ? "I need to look at this again" : "I know this topic already"}</button>` : ""}`;
   }
@@ -430,10 +430,11 @@
       return;
     }
     const n = nextTopic(), started = done.size || known.size, shares = DATA.topics.some((x) => x.share);
+    const doors = [n ? `<a class="button" href="${url.topic(n.id)}">${started ? `Go on: ${esc(brief(n.name))}` : "Start at the foot"}</a>` : "",
+      ways.size ? `<a class="plain-button" href="${url.ways()}">${DATA.routes.length + ways.size} ways up</a>` : "", PROJECT.machine ? `<a class="plain-button" href="#/on">Switch ${esc(PROJECT.name)} on</a>` : ""].join("");
     box.innerHTML = `<h1>${esc(PROJECT.title)}</h1>
       <p>Every stone is a topic. Stones at the foot need little before them; stones near the snow stand on many others. A stone turns dark once you know it.${shares ? ` The percentage under each part is how much of the vocabulary of ${esc(PROJECT.whole)} it teaches you.` : ""}${DATA.topics.some((x) => x.unread) ? " The code behind a pale, dashed stone has not been read for this map." : ""}</p>
-      ${n ? `<p class="go"><a class="button" href="${url.topic(n.id)}">${started ? `Go on: ${esc(brief(n.name))}` : "Start at the foot"}</a>${ways.size ? `<a class="plain-button" href="${url.ways()}">${DATA.routes.length + ways.size} ways up</a>` : ""}</p>` : ""}
-      ${PROJECT.machine ? '<p class="all"><a href="#/on">Or switch on a computer and see where it goes</a></p>' : ""}
+      ${doors ? `<p class="go">${doors}</p>` : ""}
       ${PROJECT.files ? `<p class="all"><a href="${url.dir("")}">Browse all ${count(PROJECT.files, "file")}</a></p>` : ""}`;
   }
 
@@ -559,7 +560,7 @@
     const pathY = (x) => floor + 62 + 14 * Math.sin(x / 170) + 8 * Math.sin(x / 67 + 1);
     const draw = () => {
       // There is room for four mountains. The walk ends a little after the last one that stands there.
-      const spot = [0.303, 0.6, 0.775, 0.92], size = [0.33, 0.215, 0.115, 0.135], last = list.length - 1;
+      const spot = [0.262, 0.442, 0.6, 0.745], size = [0.215, 0.135, 0.115, 0.135], last = list.length - 1; // the first two fit on one screen
       const H = Math.max(pan.clientHeight, 480), room = Math.max(pan.clientWidth * 2, 2500);
       const W = (wide = Math.round(room * Math.min(1, spot[last] + size[last] / 2 + 0.05)));
       floor = H - 168;
@@ -575,15 +576,16 @@
         <svg data-slow=".45" width="${W}" height="${H}" aria-hidden="true"><path class="hill far-hill" d="${window.SCENE.ridge({ width: W, base: H, high: H * 0.68, seed: 3, step: 460 })}"/></svg>
         <svg data-slow=".22" width="${W}" height="${H}" aria-hidden="true"><path class="hill" d="${window.SCENE.ridge({ width: W, base: H, high: H * 0.5, seed: 8, step: 330 })}"/></svg>
         <svg width="${W}" height="${H}" aria-hidden="true">
-          ${hills.map((m, i) => `<g class="peak">${facets(m.slopes)}${facets(m.stones.flat().flatMap((s) => s.facets))}<path class="seams" d="${m.seams}"/>${(list[i].flags || []).map((c, k, all) => {
+          ${hills.map((m, i) => `${list[i].link ? `<a class="peak" href="${esc(list[i].link)}" tabindex="-1">` : '<g class="peak">'}${facets(m.slopes)}${facets(m.stones.flat().flatMap((s) => s.facets))}<path class="seams" d="${m.seams}"/>${(list[i].flags || []).map((c, k, all) => {
             const [x, y] = m.surface(c, (all.slice(0, k).filter((z) => z === c).length + 1) / (all.filter((z) => z === c).length + 1));
             return `<path class="pole" d="M${x.toFixed(1)} ${(y + 4).toFixed(1)}V${(y - 22).toFixed(1)}"/><path class="cloth up" d="M${x.toFixed(1)} ${(y - 22).toFixed(1)}l17 5l-17 6z"/>`;
-          }).join("")}</g>`).join("")}
+          }).join("")}${list[i].link ? "</a>" : "</g>"}`).join("")}
           <path class="near-ground" d="${ground(0, 6)}"/><g class="peak">${rocks.join("")}</g>
           <clipPath id="walked"><rect x="0" y="0" width="420" height="${H}"/></clipPath><path class="ahead" d="${path}"/><path class="behind" d="${path}" clip-path="url(#walked)"/>
           <g class="man"><path d="M-7 0L-1 -17L6 0M-1 -17L1 -34M1 -30L11 -20M13 -36V0"/><rect x="-10" y="-36" width="9" height="16" rx="3"/><circle cx="3" cy="-42" r="6"/></g>
         </svg>
-        <section class="hello"><h1>Every great project is a mountain</h1><p>Walk from one to the next, and climb the parts you want to understand. Where two projects share an idea there is a pass, so what you learned on one mountain helps you on the next.</p><p class="go"><a class="button" href="#/">Climb ${esc(PROJECT.name)}</a>${PROJECT.machine ? '<a class="plain-button" href="#/on">Or switch it on</a>' : ""}</p>${PROJECT.machine ? `<p class="small">Two ways in: climb the map, or type <code>${esc(PROJECT.machine.first)}</code> on a computer and watch what the kernel does.</p>` : ""}</section>
+        <section class="hello"><h1>Every great project is a mountain</h1><p>Walk from one to the next, and climb the parts you want to understand.</p>
+          ${list.filter((x) => x.link).map((x) => `<div class="door"><h2>${esc(x.name)}</h2>${x.on ? `<p>Climb the map, or type <code>${esc(x.type)}</code> and watch ${esc(x.see)}.</p>` : `<p>${esc(x.note)}</p>`}<p class="go"><a class="button" href="${esc(x.link)}">Climb ${esc(x.name)}</a>${x.on ? `<a class="plain-button" href="${esc(x.on)}">Switch it on</a>` : ""}</p></div>`).join("")}</section>
         ${list.map((x, i) => `<div class="peak-name" style="left:${hills[i].apex[0].toFixed(0)}px;top:${(hills[i].apex[1] - 66).toFixed(0)}px"><h2>${x.link ? `<a href="${esc(x.link)}">${esc(x.name)}</a>` : esc(x.name)}</h2><span>${esc(x.note)}</span></div>`).join("")}
         ${(PROJECT.passes || []).map((p) => { const x = room * (spot[p.after] + size[p.after] / 2 + spot[p.after + 1] - size[p.after + 1] / 2) / 2; return `<div class="pass" style="left:${x.toFixed(0)}px;top:${floor - 6}px"><b>Pass: ${esc(p.name)}</b><span>${esc(p.about)}</span></div>`; }).join("")}</div>`;
       walk();
@@ -607,16 +609,20 @@
     l.onerror = () => { l.remove(); fail(new Error(`Could not load ${href}`)); };
     document.head.append(l);
   });
-  const loadMachine = () => (machineComing = machineComing || Promise.all([sheet("terminal.css"), load(`${from}terminal.js`), load("terminal.js")]).then(() => {
-    machine = window.MOUNTAIN_COMPUTER({
+  // page: the file that plays the recording, terminal.js for Linux and git.js for Git. Git's styles stand on those of the terminal.
+  const loadMachine = () => (machineComing = machineComing || sheet("terminal.css").then(() => Promise.all([
+    PROJECT.machine.page === "terminal" ? null : sheet(`${PROJECT.machine.page}.css`), load(`${from}terminal.js`), load(`${PROJECT.machine.page}.js`),
+  ])).then(() => {
+    machine = (window.MOUNTAIN_COMPUTER || window.MOUNTAIN_GIT)({
       name: `${PROJECT.name} ${PROJECT.version.replace(/^v/, "")}`, saved: SAVED, files: DATA.files, topics, pieces, territories, columns,
       esc, count, url, brief, codeName, facets, small, store, source, codeHtml, night, moved: machineHere,
+      file: async (path) => { if (fileIndex(path) < 0) await loadTree(); return fileIndex(path); }, // its number, for source and codeHtml
     });
   }).catch((e) => { machineComing = null; throw e; }));
   function machineHere() {
     const at = machine.title();
     here(at ? [["The terminal", "#/on"], [at]] : [["The terminal"]]);
-    document.title = `${at || "Switch Linux on"} · Mountain`;
+    document.title = `${at || `Switch ${PROJECT.name} on`} · Mountain`;
   }
   function showMachine(where) {
     document.body.dataset.view = "machine";
@@ -1057,7 +1063,7 @@
         const x = shown[0];
         location.hash = shown.length > 1 ? address(shown.slice(0, -1)) : x.route ? url.route(x.route.id) : x.file ? (tree ? url.dir(parentOf(DATA.files[x.f].p)) : "#/") : url.topic(x.topic);
       } else if (document.body.dataset.view === "machine") {
-        if (location.hash !== "#/on") location.hash = "#/on";
+        if (!(machine.back && machine.back()) && location.hash !== "#/on") location.hash = "#/on";
       } else if (document.body.dataset.view !== "range") location.hash = "#/";
     }
     if (document.body.dataset.view === "reader" && !shown[0].file && !(e.target.closest && e.target.closest(".code"))) {
